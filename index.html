@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberPatriot Recruitment Challenge</title>
+  <style>
+    :root {
+      --bg: #07111d;
+      --panel: #0d1c2c;
+      --panel-2: #10263a;
+      --text: #eef8ff;
+      --muted: #9db4c5;
+      --cyan: #18d6ff;
+      --blue: #1677ff;
+      --green: #4cff9a;
+      --yellow: #ffd75e;
+      --red: #ff5e72;
+      --border: rgba(137, 222, 255, 0.18);
+      --shadow: 0 20px 55px rgba(0,0,0,.38);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(24,214,255,.10), transparent 28%),
+        radial-gradient(circle at 80% 30%, rgba(22,119,255,.13), transparent 34%),
+        linear-gradient(180deg, #050b12 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    .app {
+      width: min(1100px, calc(100% - 28px));
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 0;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      animation: fadeIn .28s ease;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .shell {
+      background: linear-gradient(180deg, rgba(16,38,58,.96), rgba(8,22,35,.97));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .topbar {
+      min-height: 58px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(4,13,22,.72);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: .9rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(24,214,255,.42);
+      border-radius: 9px;
+      color: var(--cyan);
+      box-shadow: inset 0 0 18px rgba(24,214,255,.10), 0 0 16px rgba(24,214,255,.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .status {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .content { padding: clamp(22px, 4vw, 54px); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: .82rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(2.25rem, 6vw, 5rem);
+      line-height: .95;
+      margin-bottom: 18px;
+      letter-spacing: -.045em;
+    }
+
+    h2 {
+      font-size: clamp(1.7rem, 4vw, 3rem);
+      line-height: 1.05;
+      margin-bottom: 12px;
+      letter-spacing: -.03em;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: #c3d7e6;
+      line-height: 1.55;
+      max-width: 720px;
+    }
+
+    .terminal {
+      border: 1px solid rgba(24,214,255,.24);
+      background: #050c13;
+      border-radius: 18px;
+      padding: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-height: 240px;
+      box-shadow: inset 0 0 30px rgba(24,214,255,.04);
+    }
+
+    .terminal .line { color: #8eb5ca; margin: 9px 0; }
+    .terminal .ok { color: var(--green); }
+    .terminal .warn { color: var(--yellow); }
+    .terminal .danger { color: var(--red); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+    button, .button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 19px;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+      color: #04111d;
+      background: linear-gradient(180deg, #3ce2ff, #17b8e9);
+      box-shadow: 0 10px 24px rgba(24,214,255,.19);
+      transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    button:active { transform: translateY(0); }
+    button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+
+    .btn-secondary {
+      background: #132d43;
+      color: var(--text);
+      box-shadow: none;
+      border: 1px solid var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .field { display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      color: #cbe2f2;
+      font-weight: 800;
+      font-size: .9rem;
+    }
+
+    input, select {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid rgba(143,218,255,.2);
+      background: rgba(3,12,21,.72);
+      color: white;
+      padding: 13px 14px;
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(24,214,255,.75);
+      box-shadow: 0 0 0 3px rgba(24,214,255,.08);
+    }
+
+    .hint { color: var(--muted); font-size: .8rem; }
+    .error { color: #ff8f9e; font-size: .84rem; min-height: 1.2em; margin-top: 7px; }
+
+    .game-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .progress-wrap { flex: 1; max-width: 520px; }
+    .progress-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; margin-bottom: 6px; }
+    .progress { height: 9px; background: #071019; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress > div { height: 100%; width: 33%; background: linear-gradient(90deg, var(--blue), var(--cyan)); transition: width .25s ease; }
+
+    .timer {
+      min-width: 82px;
+      text-align: center;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--yellow);
+      background: rgba(5,12,19,.7);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 900;
+    }
+
+    .mission-card {
+      padding: clamp(20px, 3.3vw, 34px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(5,15,24,.66);
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .choice {
+      text-align: left;
+      color: var(--text);
+      background: #0b2133;
+      border: 1px solid rgba(143,218,255,.17);
+      box-shadow: none;
+      padding: 15px 17px;
+    }
+
+    .choice.correct { border-color: rgba(76,255,154,.72); background: rgba(26,102,65,.38); color: #dffff0; }
+    .choice.wrong { border-color: rgba(255,94,114,.68); background: rgba(116,27,43,.35); color: #ffe4e7; }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(24,214,255,.07);
+      border: 1px solid var(--border);
+      color: #cbe6f6;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      overflow: hidden;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .users-table th, .users-table td {
+      padding: 12px 13px;
+      border-bottom: 1px solid rgba(143,218,255,.10);
+      text-align: left;
+    }
+
+    .users-table th { color: #a8cada; font-size: .82rem; background: #081725; }
+    .users-table tr:last-child td { border-bottom: none; }
+
+    .user-pick {
+      width: 100%;
+      text-align: left;
+      border-radius: 8px;
+      padding: 8px 10px;
+      box-shadow: none;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+
+    .user-pick.selected { background: rgba(24,214,255,.10); border-color: rgba(24,214,255,.42); }
+
+    .score-big {
+      font-size: clamp(3.2rem, 10vw, 7rem);
+      letter-spacing: -.07em;
+      line-height: .9;
+      font-weight: 950;
+      color: var(--cyan);
+      text-shadow: 0 0 30px rgba(24,214,255,.15);
+      margin: 12px 0 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .stat {
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgba(5,16,26,.58);
+    }
+
+    .stat strong { display: block; font-size: 1.4rem; }
+    .stat span { color: var(--muted); font-size: .82rem; }
+
+    .rating {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 18px 0 8px;
+    }
+
+    .rating button {
+      background: #102b40;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      font-size: 1.4rem;
+      padding: 16px 8px;
+    }
+
+    .rating button.active {
+      background: linear-gradient(180deg, #3ce2ff, #17b8e9);
+      color: #04111d;
+      border-color: transparent;
+    }
+
+    .rating-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .77rem;
+    }
+
+    .schedule {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .date-card {
+      border: 1px solid rgba(24,214,255,.28);
+      border-radius: 14px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(10,60,86,.62), rgba(8,34,51,.75));
+    }
+
+    .date-card strong { display: block; color: var(--cyan); font-size: 1rem; }
+    .date-card span { display: block; margin-top: 6px; font-size: .92rem; }
+
+    .callout {
+      border-radius: 18px;
+      padding: clamp(20px, 4vw, 32px);
+      margin-top: 22px;
+      border: 1px solid rgba(255,215,94,.40);
+      background: linear-gradient(135deg, rgba(255,215,94,.14), rgba(24,214,255,.08));
+    }
+
+    .callout .date {
+      color: var(--yellow);
+      font-size: clamp(2.4rem, 8vw, 5.5rem);
+      font-weight: 950;
+      line-height: .95;
+      letter-spacing: -.045em;
+    }
+
+    .privacy {
+      margin-top: 14px;
+      color: #84a2b5;
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+
+    .leaderboard {
+      margin-top: 24px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .leaderboard-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 90px 85px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 13px;
+      border-bottom: 1px solid rgba(143,218,255,.09);
+      background: rgba(5,15,24,.48);
+    }
+
+    .leaderboard-row:last-child { border-bottom: 0; }
+    .leaderboard-row.head { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; background: #07131f; }
+
+    .hidden-iframe { display:none; width:0; height:0; border:0; }
+
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .stats { grid-template-columns: 1fr; }
+      .schedule { grid-template-columns: 1fr 1fr; }
+      .topbar { align-items: flex-start; }
+      .status { text-align: right; }
+    }
+
+    @media (max-width: 520px) {
+      .app { width: min(100% - 16px, 1100px); padding: 8px 0; }
+      .shell { border-radius: 16px; }
+      .content { padding: 20px 16px; }
+      .schedule { grid-template-columns: 1fr; }
+      .rating { gap: 6px; }
+      .leaderboard-row { grid-template-columns: 32px 1fr 68px; }
+      .leaderboard-row > :last-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- START -->
+    <section id="screen-start" class="screen active">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">CP</div> CyberPatriot Recruitment Terminal</div>
+          <div class="status">SYSTEM: READY</div>
+        </div>
+        <div class="content hero">
+          <div>
+            <div class="eyebrow">60–90 second challenge</div>
+            <h1>Can you stop a cyber attack?</h1>
+            <p class="lead">Complete three quick missions: spot a phishing attempt, choose a secure password, and lock down a compromised computer.</p>
+            <div class="btn-row">
+              <button id="startBtn">START MISSION</button>
+            </div>
+          </div>
+          <div class="terminal" aria-label="decorative terminal">
+            <div class="line">$ cp-recruit --boot</div>
+            <div class="line ok">[OK] Network defense module loaded</div>
+            <div class="line ok">[OK] Windows hardening simulation loaded</div>
+            <div class="line warn">[!] 3 vulnerabilities detected</div>
+            <div class="line danger">[ALERT] Unauthorized activity in progress</div>
+            <div class="line">$ awaiting_recruit...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNUP -->
+    <section id="screen-signup" class="screen">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">01</div> Recruit Check-In</div>
+          <div class="status">STEP 1 / 5</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">Before you begin</div>
+          <h2>Identify yourself.</h2>
+          <p class="lead">This takes about 10 seconds. Your contact info is only submitted after you finish the challenge and choose an interest level.</p>
+
+          <form id="signupForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="name">Name</label>
+                <input id="name" name="name" autocomplete="name" placeholder="First and last name" maxlength="70" required />
+              </div>
+
+              <div class="field">
+                <label for="email">Personal Gmail / Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="name@gmail.com" maxlength="100" required />
+                <div class="hint">Use your personal email, not your school Gmail.</div>
+              </div>
+
+              <div class="field full">
+                <label for="grade">Grade level</label>
+                <select id="grade" name="grade" required>
+                  <option value="">Choose grade</option>
+                  <option value="9">9th Grade</option>
+                  <option value="10">10th Grade</option>
+                  <option value="11">11th Grade</option>
+                  <option value="12">12th Grade</option>
+                </select>
+              </div>
+            </div>
+            <div id="signupError" class="error" aria-live="polite"></div>
+            <div class="btn-row">
+              <button type="submit">BEGIN CHALLENGE</button>
+              <button type="button" class="btn-secondary" data-go="screen-start">BACK</button>
+            </div>
+          </form>
+
+          <div class="privacy">Privacy note: the game never stores email addresses in the local leaderboard. Only first name, score, and completion time are stored on this device for the current club fair.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 1 -->
+    <section id="screen-m1" class="screen">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">02</div> Mission 1</div>
+          <div class="status">SPOT THE PHISH</div>
+        </div>
+        <div class="content">
+          <div class="game-head">
+            <div class="progress-wrap">
+              <div class="progress-meta"><span>Mission progress</span><span>1 / 3</span></div>
+              <div class="progress"><div style="width:33%"></div></div>
+            </div>
+            <div class="timer" id="timer1">00.0s</div>
+          </div>
+
+          <div class="mission-card">
+            <div class="eyebrow">Incoming message</div>
+            <h2>Which message is the phishing attempt?</h2>
+            <p class="lead">Choose the most suspicious one.</p>
+
+            <div class="choice-grid" id="m1Choices">
+              <button class="choice" data-answer="safe">From: classroom.google.com<br><strong>“Your teacher posted a new assignment.”</strong></button>
+              <button class="choice" data-answer="phish">From: support@google-security-login.xyz<br><strong>“URGENT: Your account will be deleted in 15 minutes. Verify your password now.”</strong></button>
+              <button class="choice" data-answer="safe">From: noreply@github.com<br><strong>“A new sign-in was detected. Review activity in your account settings.”</strong></button>
+            </div>
+
+            <div id="m1Feedback" class="feedback"></div>
+            <div class="btn-row"><button id="m1Next" style="display:none">NEXT MISSION</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 2 -->
+    <section id="screen-m2" class="screen">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">03</div> Mission 2</div>
+          <div class="status">PASSWORD DEFENSE</div>
+        </div>
+        <div class="content">
+          <div class="game-head">
+            <div class="progress-wrap">
+              <div class="progress-meta"><span>Mission progress</span><span>2 / 3</span></div>
+              <div class="progress"><div style="width:66%"></div></div>
+            </div>
+            <div class="timer" id="timer2">00.0s</div>
+          </div>
+
+          <div class="mission-card">
+            <div class="eyebrow">Credential hardening</div>
+            <h2>Choose the strongest password.</h2>
+            <p class="lead">Assume none of these passwords have been used anywhere else.</p>
+
+            <div class="choice-grid" id="m2Choices">
+              <button class="choice" data-answer="weak">Jason2026!</button>
+              <button class="choice" data-answer="weak">P@ssw0rd!</button>
+              <button class="choice" data-answer="strong">orbit-cactus-lantern-92-river</button>
+              <button class="choice" data-answer="weak">CyberPatriot1</button>
+            </div>
+
+            <div id="m2Feedback" class="feedback"></div>
+            <div class="btn-row"><button id="m2Next" style="display:none">NEXT MISSION</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 3 -->
+    <section id="screen-m3" class="screen">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">04</div> Mission 3</div>
+          <div class="status">WINDOWS HARDENING</div>
+        </div>
+        <div class="content">
+          <div class="game-head">
+            <div class="progress-wrap">
+              <div class="progress-meta"><span>Mission progress</span><span>3 / 3</span></div>
+              <div class="progress"><div style="width:100%"></div></div>
+            </div>
+            <div class="timer" id="timer3">00.0s</div>
+          </div>
+
+          <div class="mission-card">
+            <div class="eyebrow">Compromised workstation</div>
+            <h2>Find the two security problems.</h2>
+            <p class="lead">Authorized users are <strong>Ms. Smith, Jason, and Alex</strong>. Select exactly two suspicious rows, then submit.</p>
+
+            <table class="users-table">
+              <thead><tr><th>User</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><button class="user-pick" data-user="smith">Ms. Smith</button></td><td>Administrator</td><td>Authorized</td></tr>
+                <tr><td><button class="user-pick" data-user="jason">Jason</button></td><td>Standard</td><td>Authorized</td></tr>
+                <tr><td><button class="user-pick" data-user="alex">Alex</button></td><td>Standard</td><td>Authorized</td></tr>
+                <tr><td><button class="user-pick" data-user="hacker">hacker123</button></td><td>Administrator</td><td>Unknown account</td></tr>
+                <tr><td><button class="user-pick" data-user="guest">Guest</button></td><td>Administrator</td><td>Guest account enabled</td></tr>
+              </tbody>
+            </table>
+
+            <div id="m3Feedback" class="feedback"></div>
+            <div class="btn-row">
+              <button id="m3Submit">SECURE SYSTEM</button>
+              <button id="m3Next" style="display:none">VIEW SCORE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCORE / INTEREST -->
+    <section id="screen-score" class="screen">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">05</div> Mission Complete</div>
+          <div class="status">RESULTS</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">Cyber score</div>
+          <div class="score-big" id="scoreBig">000</div>
+          <h2 id="scoreTitle">Cyber Recruit</h2>
+          <p class="lead" id="scoreSummary"></p>
+
+          <div class="stats">
+            <div class="stat"><strong id="correctStat">0 / 3</strong><span>Missions correct</span></div>
+            <div class="stat"><strong id="timeStat">0.0s</strong><span>Completion time</span></div>
+            <div class="stat"><strong id="rankStat">—</strong><span>Local leaderboard rank</span></div>
+          </div>
+
+          <div class="mission-card" style="margin-top:24px">
+            <div class="eyebrow">This is CyberPatriot</div>
+            <h2>Secure real Windows & Linux systems. Compete as a team.</h2>
+            <p class="lead">CyberPatriot competitors find vulnerabilities, fix insecure settings, manage users, and defend systems under time pressure. <strong>No experience is required to start.</strong></p>
+
+            <h3 style="margin-top:28px">How interested are you in CyberPatriot?</h3>
+            <div class="rating" id="interestRating" role="group" aria-label="Interest rating from 1 to 5">
+              <button data-rating="1" aria-label="1 out of 5">1</button>
+              <button data-rating="2" aria-label="2 out of 5">2</button>
+              <button data-rating="3" aria-label="3 out of 5">3</button>
+              <button data-rating="4" aria-label="4 out of 5">4</button>
+              <button data-rating="5" aria-label="5 out of 5">5</button>
+            </div>
+            <div class="rating-labels"><span>Just curious</span><span>Definitely interested</span></div>
+            <div id="interestError" class="error"></div>
+            <div class="btn-row"><button id="submitInterest" disabled>SUBMIT & SEE DATES</button></div>
+          </div>
+
+          <div class="leaderboard">
+            <div class="leaderboard-row head"><div>#</div><div>Name</div><div>Score</div><div>Time</div></div>
+            <div id="leaderboardRows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL -->
+    <section id="screen-final" class="screen">
+      <div class="shell">
+        <div class="topbar">
+          <div class="brand"><div class="brand-mark">✓</div> Recruitment Complete</div>
+          <div class="status">RESPONSE SUBMITTED</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">Remember this date</div>
+          <div class="callout">
+            <div style="color:#d4e6ef;font-weight:850;text-transform:uppercase;letter-spacing:.14em">CyberPatriot Callout</div>
+            <div class="date">SEPTEMBER 14</div>
+            <p style="margin:14px 0 0;color:#d9eaf2">Come learn about teams, practices, competition, and how to join.</p>
+          </div>
+
+          <h2 style="margin-top:30px">2026–27 Competition Schedule</h2>
+          <div class="schedule">
+            <div class="date-card"><strong>ROUND 1</strong><span>October 22–25</span></div>
+            <div class="date-card"><strong>ROUND 2</strong><span>November 12–15</span></div>
+            <div class="date-card"><strong>STATE ROUND</strong><span>December 10–13</span></div>
+            <div class="date-card"><strong>SEMIFINALS</strong><span>January 21–23<br><small>(3 days only)</small></span></div>
+          </div>
+
+          <p class="lead" id="finalThanks">Thanks! Your interest has been recorded.</p>
+          <div class="btn-row"><button id="nextPlayer">NEXT PLAYER</button></div>
+          <div class="privacy">This screen automatically resets after 45 seconds to protect the next student's privacy.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden iframe prevents Google Forms from replacing the game page after submission. -->
+  <iframe class="hidden-iframe" name="googleFormTarget" id="googleFormTarget" title="Google Form submission target"></iframe>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // Google Form configuration
+    // -------------------------------------------------------------------------
+    const GOOGLE_FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSeDbHu28VGR8FF7O_SWbJ4OepLOA2qBpjrdDVgqYCdzIxNd9Q/formResponse";
+    const FORM_FIELDS = {
+      email: "entry.2089877440",
+      name: "entry.726004286",
+      grade: "entry.1191284900",
+      interest: "entry.719495680"
+    };
+
+    // -------------------------------------------------------------------------
+    // App state
+    // -------------------------------------------------------------------------
+    const state = {
+      name: "",
+      email: "",
+      grade: "",
+      interest: null,
+      correct: 0,
+      score: 0,
+      startTime: 0,
+      elapsed: 0,
+      missionStart: 0,
+      m1Done: false,
+      m2Done: false,
+      m3Done: false
+    };
+
+    let timerHandle = null;
+    let finalResetHandle = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.querySelectorAll('[data-go]').forEach(btn => {
+      btn.addEventListener('click', () => showScreen(btn.dataset.go));
+    });
+
+    function sanitizeFirstName(fullName) {
+      return (fullName || "Player").trim().split(/\s+/)[0].slice(0, 18) || "Player";
+    }
+
+    function formatTime(seconds) {
+      return `${seconds.toFixed(1)}s`;
+    }
+
+    function startMissionTimer(targetId) {
+      clearInterval(timerHandle);
+      state.missionStart = performance.now();
+      const el = $(targetId);
+      el.textContent = '00.0s';
+      timerHandle = setInterval(() => {
+        const t = (performance.now() - state.missionStart) / 1000;
+        el.textContent = `${t.toFixed(1).padStart(4, '0')}s`;
+      }, 100);
+    }
+
+    function stopMissionTimer() {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+
+    function lockChoices(container) {
+      container.querySelectorAll('button').forEach(b => b.disabled = true);
+    }
+
+    function missionPoints(isCorrect) {
+      // 100 points per correct mission. Small speed bonus is applied at the end.
+      if (isCorrect) {
+        state.correct += 1;
+        state.score += 100;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Start + sign-up
+    // -------------------------------------------------------------------------
+    $('startBtn').addEventListener('click', () => showScreen('screen-signup'));
+
+    $('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('name').value.trim();
+      const email = $('email').value.trim();
+      const grade = $('grade').value;
+      const err = $('signupError');
+      err.textContent = '';
+
+      if (name.length < 2) {
+        err.textContent = 'Please enter your name.';
+        return;
+      }
+
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        err.textContent = 'Please enter a valid personal email address.';
+        return;
+      }
+
+      if (!['9','10','11','12'].includes(grade)) {
+        err.textContent = 'Please choose your grade level.';
+        return;
+      }
+
+      state.name = name;
+      state.email = email;
+      state.grade = grade;
+      state.correct = 0;
+      state.score = 0;
+      state.interest = null;
+      state.startTime = performance.now();
+
+      showScreen('screen-m1');
+      startMissionTimer('timer1');
+    });
+
+    // -------------------------------------------------------------------------
+    // Mission 1: Spot the phish
+    // -------------------------------------------------------------------------
+    $('m1Choices').addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice');
+      if (!btn || state.m1Done) return;
+      state.m1Done = true;
+      stopMissionTimer();
+
+      const correct = btn.dataset.answer === 'phish';
+      missionPoints(correct);
+      lockChoices($('m1Choices'));
+      btn.classList.add(correct ? 'correct' : 'wrong');
+
+      const phishBtn = $('m1Choices').querySelector('[data-answer="phish"]');
+      phishBtn.classList.add('correct');
+
+      const fb = $('m1Feedback');
+      fb.innerHTML = correct
+        ? '<strong>+100 — Correct.</strong> The suspicious domain, artificial urgency, and request to verify a password are classic phishing indicators.'
+        : '<strong>Not quite.</strong> The phishing message uses a look-alike domain, urgency, and a credential request. Always verify through the real site instead of clicking the message.';
+      fb.classList.add('show');
+      $('m1Next').style.display = 'inline-block';
+    });
+
+    $('m1Next').addEventListener('click', () => {
+      showScreen('screen-m2');
+      startMissionTimer('timer2');
+    });
+
+    // -------------------------------------------------------------------------
+    // Mission 2: Strong password
+    // -------------------------------------------------------------------------
+    $('m2Choices').addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice');
+      if (!btn || state.m2Done) return;
+      state.m2Done = true;
+      stopMissionTimer();
+
+      const correct = btn.dataset.answer === 'strong';
+      missionPoints(correct);
+      lockChoices($('m2Choices'));
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      $('m2Choices').querySelector('[data-answer="strong"]').classList.add('correct');
+
+      const fb = $('m2Feedback');
+      fb.innerHTML = correct
+        ? '<strong>+100 — Correct.</strong> A long, unique passphrase is generally much harder to guess or crack than a short “complex-looking” password.'
+        : '<strong>Not quite.</strong> Length and uniqueness matter. A long passphrase is stronger than predictable substitutions like <code>@</code> for <code>a</code>.';
+      fb.classList.add('show');
+      $('m2Next').style.display = 'inline-block';
+    });
+
+    $('m2Next').addEventListener('click', () => {
+      showScreen('screen-m3');
+      startMissionTimer('timer3');
+    });
+
+    // -------------------------------------------------------------------------
+    // Mission 3: Secure users
+    // -------------------------------------------------------------------------
+    const selectedUsers = new Set();
+    document.querySelectorAll('.user-pick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.m3Done) return;
+        const user = btn.dataset.user;
+        if (selectedUsers.has(user)) {
+          selectedUsers.delete(user);
+          btn.classList.remove('selected');
+        } else {
+          if (selectedUsers.size >= 2) return;
+          selectedUsers.add(user);
+          btn.classList.add('selected');
+        }
+      });
+    });
+
+    $('m3Submit').addEventListener('click', () => {
+      if (state.m3Done) return;
+      const fb = $('m3Feedback');
+      if (selectedUsers.size !== 2) {
+        fb.innerHTML = '<strong>Select exactly two rows.</strong>';
+        fb.classList.add('show');
+        return;
+      }
+
+      state.m3Done = true;
+      stopMissionTimer();
+
+      const correct = selectedUsers.has('hacker') && selectedUsers.has('guest');
+      missionPoints(correct);
+      document.querySelectorAll('.user-pick').forEach(b => b.disabled = true);
+
+      document.querySelector('[data-user="hacker"]').classList.add('selected');
+      document.querySelector('[data-user="guest"]').classList.add('selected');
+
+      fb.innerHTML = correct
+        ? '<strong>+100 — System secured.</strong> The unknown administrator account should be removed, and an unnecessary Guest administrator account should not be enabled.'
+        : '<strong>Security issues found:</strong> <code>hacker123</code> is an unauthorized administrator, and the enabled <code>Guest</code> administrator account is also unsafe.';
+      fb.classList.add('show');
+      $('m3Submit').style.display = 'none';
+      $('m3Next').style.display = 'inline-block';
+    });
+
+    $('m3Next').addEventListener('click', () => {
+      state.elapsed = (performance.now() - state.startTime) / 1000;
+      // Speed bonus: up to 25 points, so perfect score can reach 325.
+      const speedBonus = Math.max(0, Math.round(25 - Math.max(0, state.elapsed - 25) * 0.6));
+      state.score += speedBonus;
+      renderScore();
+      showScreen('screen-score');
+    });
+
+    // -------------------------------------------------------------------------
+    // Leaderboard (local only; no email stored)
+    // -------------------------------------------------------------------------
+    function getLeaderboard() {
+      try { return JSON.parse(localStorage.getItem('cpLeaderboard') || '[]'); }
+      catch { return []; }
+    }
+
+    function saveLeaderboard(entries) {
+      localStorage.setItem('cpLeaderboard', JSON.stringify(entries.slice(0, 10)));
+    }
+
+    function addLeaderboardEntry() {
+      const entries = getLeaderboard();
+      entries.push({
+        name: sanitizeFirstName(state.name),
+        score: state.score,
+        time: Number(state.elapsed.toFixed(1)),
+        at: Date.now()
+      });
+      entries.sort((a,b) => b.score - a.score || a.time - b.time);
+      saveLeaderboard(entries);
+      return entries;
+    }
+
+    function renderLeaderboard(entries) {
+      const rows = $('leaderboardRows');
+      rows.innerHTML = '';
+      entries.slice(0, 8).forEach((entry, i) => {
+        const row = document.createElement('div');
+        row.className = 'leaderboard-row';
+        row.innerHTML = `<div>${i + 1}</div><div>${escapeHtml(entry.name)}</div><div>${entry.score}</div><div>${entry.time.toFixed(1)}s</div>`;
+        rows.appendChild(row);
+      });
+      if (!entries.length) {
+        rows.innerHTML = '<div class="leaderboard-row"><div>—</div><div>Be the first!</div><div>—</div><div>—</div></div>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    }
+
+    function renderScore() {
+      $('scoreBig').textContent = state.score;
+      $('correctStat').textContent = `${state.correct} / 3`;
+      $('timeStat').textContent = formatTime(state.elapsed);
+
+      let title = 'Cyber Recruit';
+      if (state.correct === 3) title = 'Cyber Defender';
+      else if (state.correct === 2) title = 'Threat Hunter';
+      else if (state.correct === 1) title = 'Security Rookie';
+      $('scoreTitle').textContent = title;
+
+      $('scoreSummary').textContent = state.correct === 3
+        ? 'You identified every major security issue. That is exactly the kind of thinking CyberPatriot develops.'
+        : 'You just practiced the same basic habits CyberPatriot teams use: verify, investigate, and harden systems.';
+
+      const entries = addLeaderboardEntry();
+      const meIndex = entries.findIndex(e => e.name === sanitizeFirstName(state.name) && e.score === state.score && Math.abs(e.time - Number(state.elapsed.toFixed(1))) < 0.01);
+      $('rankStat').textContent = meIndex >= 0 ? `#${meIndex + 1}` : '—';
+      renderLeaderboard(entries);
+    }
+
+    // -------------------------------------------------------------------------
+    // Interest + Google Form submission
+    // -------------------------------------------------------------------------
+    $('interestRating').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-rating]');
+      if (!btn) return;
+      state.interest = Number(btn.dataset.rating);
+      document.querySelectorAll('#interestRating button').forEach(b => b.classList.toggle('active', b === btn));
+      $('submitInterest').disabled = false;
+      $('interestError').textContent = '';
+    });
+
+    $('submitInterest').addEventListener('click', () => {
+      if (!state.interest) {
+        $('interestError').textContent = 'Choose an interest level from 1 to 5.';
+        return;
+      }
+      $('submitInterest').disabled = true;
+      $('submitInterest').textContent = 'SUBMITTING...';
+      submitToGoogleForm();
+
+      // Hidden iframe form posts do not expose a reliable success callback across origins.
+      // Move to the final screen after a short delay so the POST has time to leave the page.
+      setTimeout(() => {
+        $('finalThanks').textContent = `Thanks, ${sanitizeFirstName(state.name)}! Your interest has been recorded.`;
+        showScreen('screen-final');
+        scheduleFinalReset();
+      }, 650);
+    });
+
+    function submitToGoogleForm() {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = GOOGLE_FORM_ACTION;
+      form.target = 'googleFormTarget';
+      form.style.display = 'none';
+
+      const fields = [
+        [FORM_FIELDS.email, state.email],
+        [FORM_FIELDS.name, state.name],
+        [FORM_FIELDS.grade, state.grade],
+        [FORM_FIELDS.interest, String(state.interest)]
+      ];
+
+      for (const [name, value] of fields) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      }
+
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => form.remove(), 1500);
+    }
+
+    // -------------------------------------------------------------------------
+    // Reset for next player
+    // -------------------------------------------------------------------------
+    function scheduleFinalReset() {
+      clearTimeout(finalResetHandle);
+      finalResetHandle = setTimeout(resetGame, 45000);
+    }
+
+    $('nextPlayer').addEventListener('click', resetGame);
+
+    function resetGame() {
+      clearInterval(timerHandle);
+      clearTimeout(finalResetHandle);
+
+      Object.assign(state, {
+        name: '', email: '', grade: '', interest: null,
+        correct: 0, score: 0, startTime: 0, elapsed: 0,
+        missionStart: 0, m1Done: false, m2Done: false, m3Done: false
+      });
+
+      $('signupForm').reset();
+      $('signupError').textContent = '';
+      $('interestError').textContent = '';
+      $('submitInterest').disabled = true;
+      $('submitInterest').textContent = 'SUBMIT & SEE DATES';
+      document.querySelectorAll('#interestRating button').forEach(b => b.classList.remove('active'));
+
+      // Reset mission 1
+      document.querySelectorAll('#m1Choices .choice').forEach(b => {
+        b.disabled = false; b.classList.remove('correct','wrong');
+      });
+      $('m1Feedback').classList.remove('show');
+      $('m1Feedback').innerHTML = '';
+      $('m1Next').style.display = 'none';
+
+      // Reset mission 2
+      document.querySelectorAll('#m2Choices .choice').forEach(b => {
+        b.disabled = false; b.classList.remove('correct','wrong');
+      });
+      $('m2Feedback').classList.remove('show');
+      $('m2Feedback').innerHTML = '';
+      $('m2Next').style.display = 'none';
+
+      // Reset mission 3
+      selectedUsers.clear();
+      document.querySelectorAll('.user-pick').forEach(b => {
+        b.disabled = false; b.classList.remove('selected');
+      });
+      $('m3Feedback').classList.remove('show');
+      $('m3Feedback').innerHTML = '';
+      $('m3Submit').style.display = 'inline-block';
+      $('m3Next').style.display = 'none';
+
+      showScreen('screen-start');
+    }
+
+    // Keyboard helpers: Enter can activate the obvious primary action on simple screens.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') resetGame();
+    });
+  </script>
+</body>
+</html>
